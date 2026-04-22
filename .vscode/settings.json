@@ -1,0 +1,7 @@
+{
+    "cmake.configureSettings": {
+        "CMAKE_CUDA_ARCHITECTURES": "80",
+        "CMAKE_CUDA_COMPILER": "/usr/local/cuda/bin/nvcc"
+    },
+    "cmake.sourceDirectory": "/workspaces/lab5/src",
+}
