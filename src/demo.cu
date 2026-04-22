@@ -1,6 +1,5 @@
 #include <iostream>
 #include <chrono>
-#include <format>
 #include "demo.h"
 #include "util.h"
 #include "kernels.h"
@@ -37,7 +36,7 @@ void compare_to_python()
 	for (size_t i = 0; i < batch_size; i++)
 	{
 		if (abs(y0[i] - y_pred[i]) > epsilon)
-			cout << std::format("Mismatch: y0 = {}, y_pred = {}", y0[i], y_pred[i]) << endl;
+			cout << "Mismatch: y0 = " << y0[0] << ", y_pred = " << y_pred[i] << endl;
 	}
 
 	cout << "OK" << endl;
@@ -72,7 +71,7 @@ void compare_gpu_to_cpu()
 	cout << "================================ Compare GPU to CPU ================================" << endl;
 
 	cudaEvent_t startCUDA, stopCUDA;
-	std::chrono::steady_clock::time_point startCPU, stopCPU;
+	std::chrono::high_resolution_clock::time_point startCPU, stopCPU;
 	cudaEventCreate(&startCUDA);
 	cudaEventCreate(&stopCUDA);
 	float elapsedTimeCUDA;
@@ -113,11 +112,11 @@ void compare_gpu_to_cpu()
 	for (size_t i = 0; i < batch_size; i++)
 	{
 		if (abs(y_pred_cpu[i] - y_pred_gpu_h[i]) > epsilon)
-			cout << std::format("Mismatch: y_pred_cpu = {}, y_pred_gpu = {}", y_pred_cpu[i], y_pred_gpu_h[i]) << endl;
+			cout << "Mismatch: y_pred_cpu = " << y_pred_cpu[i] <<  ", y_pred_gpu = " << y_pred_gpu_h[i] << endl;
 	}
 
-	cout << std::format("CPU forward time = {} ms", duration_cast<milliseconds>(stopCPU - startCPU).count()) << endl;
-	cout << std::format("GPU forward time = {} ms", elapsedTimeCUDA) << endl;
+	cout << "CPU forward time = " << duration_cast<milliseconds>(stopCPU - startCPU).count() << " ms" << endl;
+	cout << "GPU forward time = " << elapsedTimeCUDA  << " ms" << endl;
 	cout << endl;
 
 #pragma region Backward_CPU
@@ -160,17 +159,17 @@ void compare_gpu_to_cpu()
 	for (size_t i = 0; i < group_size; i++)
 	{
 		if (abs(grad_loss_w1_cpu[i] - grad_loss_w1_gpu_h[i]) > epsilon)
-			cout << std::format("Mismatch: grad_loss_w1_cpu = {}, grad_loss_w1_gpu = {}", grad_loss_w1_cpu[i], grad_loss_w1_gpu_h[i]) << endl;
+			cout << "Mismatch: grad_loss_w1_cpu = " << grad_loss_w1_cpu[i] << ", grad_loss_w1_gpu = " << grad_loss_w1_gpu_h[i] << endl;
 	}
 
 	for (size_t i = 0; i < groups; i++)
 	{
 		if (abs(grad_loss_w2_cpu[i] - grad_loss_w2_gpu_h[i]) > epsilon)
-			cout << std::format("Mismatch: grad_loss_w2_cpu = {}, grad_loss_w2_gpu = {}", grad_loss_w2_cpu[i], grad_loss_w2_gpu_h[i]) << endl;
+			cout << "Mismatch: grad_loss_w2_cpu = " << grad_loss_w2_cpu[i] << ", grad_loss_w2_gpu = " << grad_loss_w2_gpu_h[i] << endl;
 	}
 
-	cout << std::format("CPU backward time = {} ms", duration_cast<milliseconds>(stopCPU - startCPU).count()) << endl;
-	cout << std::format("GPU backward time = {} ms", elapsedTimeCUDA) << endl;
+	cout << "CPU backward time = " << duration_cast<milliseconds>(stopCPU - startCPU).count() << " ms" << endl;
+	cout << "GPU backward time = " << elapsedTimeCUDA << " ms" << endl;
 
 	delete[] h_x;
 	delete[] y_pred_cpu;

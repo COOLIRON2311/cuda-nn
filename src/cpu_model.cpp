@@ -1,6 +1,6 @@
-#include <openblas/cblas.h>
+#include <cblas.h>
 #include <immintrin.h>
-#include <omp.h>
+#include <cmath>
 #include <fstream>
 #include "cpu_model.h"
 #include "util.h"
@@ -45,14 +45,14 @@ void CPUModel::forward(float* x, float* y)
 	__m256 ones = _mm256_set1_ps(1.0f);
 	for (size_t i = 0; i < batch_size * groups; /*i++*/ i += 8)
 	{
-		//sigmoid[i] = 1.0f / (1.0f + expf(-sigmoid[i]));
-		__m256 sigma = _mm256_load_ps(&sigmoid[i]); // load 8 floats
-		sigma = _mm256_sub_ps(zeros, sigma);        // -sigmoid
-		sigma = _mm256_exp_ps(sigma);			    // exp(-sigmoid)
-		sigma = _mm256_add_ps(ones, sigma);         // 1 + exp(-sigmoid)
-		//sigma = _mm256_rcp_ps(sigma);             // approx 1 / (1 + exp(-sigmoid))
-		sigma = _mm256_div_ps(ones, sigma);         // precise 1 / (1 + exp(-sigmoid))
-		_mm256_store_ps(&sigmoid[i], sigma);        // store results
+		sigmoid[i] = 1.0f / (1.0f + expf(-sigmoid[i]));
+		// __m256 sigma = _mm256_load_ps(&sigmoid[i]); // load 8 floats
+		// sigma = _mm256_sub_ps(zeros, sigma);        // -sigmoid
+		// // sigma = _mm256_exp_ps(sigma);			    // exp(-sigmoid)
+		// sigma = _mm256_add_ps(ones, sigma);         // 1 + exp(-sigmoid)
+		// //sigma = _mm256_rcp_ps(sigma);             // approx 1 / (1 + exp(-sigmoid))
+		// sigma = _mm256_div_ps(ones, sigma);         // precise 1 / (1 + exp(-sigmoid))
+		// _mm256_store_ps(&sigmoid[i], sigma);        // store results
 	}
 
 	fc2 = y;
